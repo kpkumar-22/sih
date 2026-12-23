@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ASTHITVA: The Lost Heritage — Interactive Indian Civilization Explorer</title>
+  <meta name="description" content="An interactive game that lets players explore Indian civilization, history, and cultural heritage through gameplay, challenges, and verified historical facts.">
+
+  <!-- Google Fonts: Devanagari (Hindi) & Telugu Unicode Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Three.js 3D Engine CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- 3D Animated WebGL Canvas Background -->
+  <canvas id="three-bg-canvas"></canvas>
+
+  <!-- Toast Notification System -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="game-header">
+    <div class="brand-logo" onclick="AsthitvaUI.showScreen('home')" title="ASTHITVA Main Menu">
+      <span class="brand-emblem">🔱</span>
+      <span class="brand-name">ASTHITVA</span>
+    </div>
+
+    <div class="header-controls">
+      <!-- Language Selector -->
+      <div class="stat-pill" style="padding: 0.2rem 0.6rem;">
+        <span>🌐</span>
+        <select id="ui-lang-select" class="lang-dropdown" onchange="AsthitvaUI.changeLanguage(this.value)">
+          <option value="en">🇬邦 English</option>
+          <option value="hi">🇮🇳 हिंदी (Hindi)</option>
+          <option value="te">🇮🇳 తెలుగు (Telugu)</option>
+        </select>
+      </div>
+
+      <div class="stat-pill xp">
+        <span>⭐</span>
+        <span id="ui-nav-points">0 XP</span>
+      </div>
+      <div class="stat-pill">
+        <span>🎖️</span>
+        <span id="ui-nav-badges">0/5 Honors</span>
+      </div>
+      <button class="btn btn-sm" onclick="AsthitvaUI.showScreen('home')" data-i18n="home">
+        🏠 Home
+      </button>
+      <button id="btn-audio-toggle" class="btn btn-sm" onclick="AsthitvaUI.toggleAudio()">
+        <span id="audio-icon-span" data-i18n="soundOn">🔊 Sound On</span>
+      </button>
+      <button class="btn btn-sm" onclick="AsthitvaUI.confirmNewGame()" data-i18n="newGame">
+        🆕 New Game
+      </button>
+    </div>
+  </header>
+
+  <!-- SCREEN 1: HOME SCREEN -->
+  <main id="screen-home" class="game-screen active">
+    <div class="home-hero">
+      <div class="hero-emblem">🪷</div>
+      <h1 class="hero-title"><span class="gold-text">ASTHITVA</span></h1>
+      <p class="hero-subtitle" data-i18n="gameSubtitle">THE LOST HERITAGE</p>
+      <p class="hero-description" data-i18n="tagline">
+        Reclaim Indian Civilization's Lost Cultural Legacy
+      </p>
+
+      <div class="home-menu-grid">
+        <button class="btn btn-gold btn-large" style="width: 100%; max-width: 500px;" onclick="AsthitvaUI.startQuest()" data-i18n="startQuest">
+          ⚔️ Start Exploration Quest
+        </button>
+
+        <button class="btn btn-gold btn-large" style="width: 100%; max-width: 500px;" onclick="AsthitvaUI.showScreen('challengeHub')" data-i18n="challengeHub">
+          🎮 Mini-Games Hub
+        </button>
+
+        <div style="display: flex; gap: 1rem; width: 100%; max-width: 500px; justify-content: center;">
+          <button class="btn btn-large" style="flex: 1;" onclick="AsthitvaUI.showScreen('map')" data-i18n="historicalMap">
+            🗺️ Historical Map
+          </button>
+          <button class="btn btn-large" style="flex: 1;" onclick="AsthitvaUI.showScreen('codex')" data-i18n="knowledgeCodex">
+            📜 Knowledge Codex
+          </button>
+        </div>
+
+        <div style="display: flex; gap: 1rem; width: 100%; max-width: 500px; justify-content: center;">
+          <button class="btn btn-large" style="flex: 1;" onclick="AsthitvaUI.showScreen('badges')" data-i18n="heritageHonors">
+            🏆 Heritage Honors
+          </button>
+          <button class="btn btn-large" style="flex: 1;" onclick="AsthitvaUI.showScreen('help')" data-i18n="howToPlay">
+            ❓ How to Play
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- SCREEN 2: STORY PROLOGUE SCREEN -->
+  <section id="screen-story" class="game-screen">
+    <div class="story-box">
+      <div class="story-icon">📜</div>
+      <h2 class="gold-text" id="story-title" data-i18n="storyTitle">The Awakening of the Custodian</h2>
+      <p class="story-text" id="story-text" data-i18n="storyText">
+        For millennia, India's profound cultural relics, architectural marvels, and scientific knowledge stood as beacons of human wisdom. Over time, four priceless Sacred Relics of Civilization—spanning urban planning, literature, solar astronomy, and imperial statecraft—were fragmented and concealed across historical sanctuaries. As the chosen Custodian of Heritage, your mission is to travel across space and time, inspect ancient sites, uncover hidden clues, master historical challenges, and reconstruct the ASTHITVA Codex before knowledge fades forever.
+      </p>
+
+      <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+        <button class="btn btn-gold btn-large" onclick="AsthitvaUI.startQuest()" data-i18n="beginQuest">
+          ⚔️ Begin Level 1: Harappa ➔
+        </button>
+        <button class="btn btn-large" onclick="AsthitvaUI.showScreen('home')" data-i18n="home">
+          🏠 Home
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: HISTORICAL MAP SCREEN -->
+  <section id="screen-map" class="game-screen">
+    <div id="heritage-map-container"></div>
+  </section>
+
+  <!-- SCREEN 4: INTERACTIVE GAMEPLAY STAGE SCREEN -->
+  <section id="screen-stage" class="game-screen">
+    <div class="stage-wrapper">
+      <div class="stage-header-bar" id="stage-header"></div>
+      <div id="stage-content"></div>
+      <div id="stage-nav-bar"></div>
+    </div>
+  </section>
+
+  <!-- SCREEN 5: POST-QUIZ SUMMARY SCREEN -->
+  <section id="screen-quizSummary" class="game-screen">
+    <div id="quiz-summary-container" style="display: flex; justify-content: center;"></div>
+  </section>
+
+  <!-- SCREEN 6: ANSWER REVIEW SCREEN -->
+  <section id="screen-review" class="game-screen">
+    <div id="review-container"></div>
+  </section>
+
+  <!-- SCREEN 7: KNOWLEDGE CODEX VAULT -->
+  <section id="screen-codex" class="game-screen">
+    <div id="codex-container"></div>
+  </section>
+
+  <!-- SCREEN 8: HERITAGE HONORS GALLERY -->
+  <section id="screen-badges" class="game-screen">
+    <div id="badges-container"></div>
+  </section>
+
+  <!-- SCREEN 9: MINI-GAMES ARCADE HUB -->
+  <section id="screen-challengeHub" class="game-screen">
+    <div id="challenge-hub-container"></div>
+  </section>
+
+  <!-- SCREEN 9: HOW TO PLAY GUIDE -->
+  <section id="screen-help" class="game-screen">
+    <div class="story-box" style="max-width: 850px; text-align: left;">
+      <h2 class="gold-text" style="text-align: center; margin-bottom: 1.5rem;" data-i18n="howToPlay">How to Play ASTHITVA</h2>
+
+      <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+        <div>
+          <h3>🗺️ 1. Explore Historical Locations</h3>
+          <p>Begin your quest at the Indus Valley. Complete 10-question quiz sessions to earn XP and unlock Nalanda, Konark, and Hampi.</p>
+        </div>
+        <div>
+          <h3>🔍 2. Answer 10-Question Quizzes</h3>
+          <p>Engage in 10-question sessions with real-time progress bars covering History, Art, Monuments, Artifacts, and Historical Figures.</p>
+        </div>
+        <div>
+          <h3>⭐ 3. Earn XP & Track Progress</h3>
+          <p>Earn XP points for every correct answer. Progress and scores automatically save in your browser.</p>
+        </div>
+        <div>
+          <h3>📖 4. Discover Codex Entries & Review Answers</h3>
+          <p>Review all 10 answers post-quiz, replay quizzes, and unlock detailed entries across Monuments, History, Art & Culture, and Historical Figures.</p>
+        </div>
+        <div>
+          <h3>🏆 5. Earn Heritage Honors</h3>
+          <p>Unlock achievement badges as you hit milestone discoveries across Indian civilization.</p>
+        </div>
+      </div>
+
+      <div style="text-align: center; margin-top: 2rem; display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+        <button class="btn btn-gold btn-large" onclick="AsthitvaUI.startQuest()" data-i18n="startQuest">
+          ⚔️ Start Exploration Quest
+        </button>
+        <button class="btn btn-large" onclick="AsthitvaUI.showScreen('home')" data-i18n="home">
+          🏠 Home
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL: VERIFIED FACT POPUP -->
+  <div id="modal-fact" class="modal-overlay">
+    <div class="modal-content">
+      <div id="fact-modal-icon" style="font-size: 3.5rem; margin-bottom: 0.5rem;">💡</div>
+      <h2 id="fact-modal-title" class="gold-text">Verified Historical Fact</h2>
+      <div id="fact-modal-body" style="margin: 1rem 0; font-size: 1.1rem; line-height: 1.6;"></div>
+      <button id="fact-modal-close" class="btn btn-gold" onclick="AsthitvaUI.closeFactModal()">
+        Got it! Continue Exploration
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: LEVEL REWARD & CELEBRATION -->
+  <div id="modal-reward" class="modal-overlay">
+    <div class="modal-content" style="border-color: #FCD34D;">
+      <div style="font-size: 4rem; margin-bottom: 0.5rem;">🎉</div>
+      <h2 id="reward-title" class="gold-text">Challenge Accomplished!</h2>
+      <div id="reward-body" style="margin: 1rem 0; font-size: 1.15rem;"></div>
+      <button id="reward-next-btn" class="btn btn-gold btn-large" onclick="AsthitvaUI.closeRewardModal()">
+        ✨ Continue Quest
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: EXPLORER DIPLOMA CERTIFICATE -->
+  <div id="modal-certificate" class="modal-overlay">
+    <div class="modal-content" style="max-width: 800px; padding: 1.5rem; background: #FFFDF0; color: #1E293B;">
+      <button class="btn btn-sm" style="position: absolute; right: 20px; top: 20px; background: #000; color: #FFF;" onclick="AsthitvaUI.closeCertificateModal()">✕ Close</button>
+
+      <div class="certificate-frame">
+        <div style="font-size: 3rem; margin-bottom: 0.5rem;">🏛️</div>
+        <h1 class="cert-title">ASTHITVA CODEX DIPLOMA</h1>
+        <p class="cert-subtitle">OFFICIAL CERTIFICATE OF HERITAGE EXPLORATION</p>
+
+        <p style="margin-top: 1.5rem; font-style: italic;">This document certifies that Heritage Explorer</p>
+
+        <div class="cert-name-display">
+          <span id="cert-print-name">Custodian</span>
+        </div>
+
+        <p style="max-width: 600px; margin: 0 auto; line-height: 1.6;">
+          Has successfully explored the ancient sanctuaries of Indian civilization, recovered lost cultural relics, deciphered historical timelines, and restored the eternal knowledge of Bharat.
+        </p>
+
+        <div style="display: flex; justify-content: space-around; margin: 2rem 0 1rem;">
+          <div>
+            <strong>XP Earned:</strong> <span id="cert-points">0 XP</span>
+          </div>
+          <div>
+            <strong>Honors Earned:</strong> <span id="cert-badges-count">0/5</span>
+          </div>
+          <div>
+            <strong>Date of Consecration:</strong> <span id="cert-date">September 5, 2026</span>
+          </div>
+        </div>
+
+        <div class="cert-seal">🔱</div>
+        <p style="font-size: 0.8rem; letter-spacing: 0.1em; color: #854D0E;">ASTHITVA HERITAGE COUNCIL • VERIFIED CULTURAL CODEX</p>
+      </div>
+
+      <div style="margin-top: 1.5rem; display: flex; gap: 1rem; justify-content: center;">
+        <input type="text" id="cert-name-input" placeholder="Enter Your Name for Diploma" style="padding: 0.6rem 1rem; border-radius: 6px; border: 1px solid #CBD5E1; font-size: 1rem;" oninput="AsthitvaUI.updateCertName(this.value)">
+        <button class="btn btn-gold" onclick="AsthitvaUI.printCertificate()">🖨️ Print / Save Diploma PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript Modules -->
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/three-scene.js"></script>
+  <script src="js/ui.js"></script>
+
+  <!-- App Initialization & Global Error Recovery System -->
+  <script>
+    window.onerror = function(msg, url, lineNo, columnNo, error) {
+      console.error("ASTHITVA Global Error:", msg, "at", url, lineNo, error);
+      showEmergencyRecovery(msg);
+      return false;
+    };
+
+    window.addEventListener("unhandledrejection", function(event) {
+      console.error("ASTHITVA Unhandled Rejection:", event.reason);
+      showEmergencyRecovery(event.reason);
+    });
+
+    function showEmergencyRecovery(errDetail) {
+      const homeScreen = document.getElementById("screen-home");
+      if (homeScreen) {
+        document.querySelectorAll(".game-screen").forEach(s => s.classList.remove("active"));
+        homeScreen.classList.add("active");
+      }
+
+      const toastContainer = document.getElementById("toast-container");
+      if (toastContainer && !document.getElementById("asthitva-error-banner")) {
+        const banner = document.createElement("div");
+        banner.id = "asthitva-error-banner";
+        banner.style.cssText = "position: fixed; top: 15px; left: 50%; transform: translateX(-50%); background: #991B1B; color: #FFF; padding: 0.8rem 1.5rem; border-radius: 8px; z-index: 10000; box-shadow: 0 4px 20px rgba(0,0,0,0.8); font-family: sans-serif; display: flex; gap: 1rem; align-items: center;";
+        banner.innerHTML = `
+          <span>⚠️ <strong>ASTHITVA Recovery System:</strong> Section encountered a recoverable issue.</span>
+          <button onclick="if (window.AsthitvaUI) AsthitvaUI.showScreen('home'); this.parentElement.remove();" style="background: #F59E0B; color: #000; border: none; padding: 0.4rem 0.8rem; border-radius: 4px; font-weight: bold; cursor: pointer;">🏠 Return to Home</button>
+          <button onclick="if (window.AsthitvaStorage) AsthitvaStorage.resetProgress(); location.reload();" style="background: #FFF; color: #991B1B; border: none; padding: 0.4rem 0.8rem; border-radius: 4px; font-weight: bold; cursor: pointer;">🔄 Reset Progress</button>
+        `;
+        document.body.appendChild(banner);
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+      try { if (window.AsthitvaAudio) AsthitvaAudio.init(); } catch(e) { console.warn("Audio init warning:", e); }
+      try { if (window.AsthitvaStorage) AsthitvaStorage.loadProgress(); } catch(e) { console.warn("Storage load warning:", e); }
+      try { if (window.AsthitvaGame) AsthitvaGame.init(); } catch(e) { console.warn("Game init warning:", e); }
+      try { if (window.Asthitva3D) Asthitva3D.init(); } catch(e) { console.warn("3D init warning:", e); }
+      try { if (window.AsthitvaUI) AsthitvaUI.init(); } catch(e) { console.error("UI init error:", e); showEmergencyRecovery(e); }
+    });
+  </script>
+</body>
+</html>
